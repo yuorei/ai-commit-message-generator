@@ -1,0 +1,154 @@
+{
+  "name": "ai-commit-message-generator",
+  "displayName": "日本語コミットメッセージ生成",
+  "description": "ステージ済みの変更から短い日本語のコミットメッセージを生成します。",
+  "version": "0.1.3",
+  "publisher": "yuorei",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=24"
+  },
+  "categories": [
+    "SCM Providers",
+    "Machine Learning"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiCommitMessage.generate",
+        "title": "日本語のコミットメッセージを生成",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "aiCommitMessage.openSettings",
+        "title": "日本語コミットメッセージ生成: 設定を開く",
+        "icon": "$(settings-gear)"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "aiCommitMessage.generate",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        },
+        {
+          "command": "aiCommitMessage.openSettings",
+          "when": "scmProvider == git",
+          "group": "2_settings"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "日本語コミットメッセージ生成",
+      "properties": {
+        "aiCommitMessage.maxDiffCharacters": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 1000,
+          "description": "AI に送信する差分の最大文字数。超過した差分は先頭から切り詰めます。",
+          "order": 8
+        },
+        "aiCommitMessage.provider": {
+          "type": "string",
+          "enum": [
+            "codex",
+            "claude"
+          ],
+          "default": "codex",
+          "description": "コミットメッセージの生成に使用する CLI。",
+          "order": 1
+        },
+        "aiCommitMessage.codex.path": {
+          "type": "string",
+          "default": "codex",
+          "description": "Codex CLI の実行ファイル名または絶対パス。",
+          "order": 6
+        },
+        "aiCommitMessage.codex.model": {
+          "type": "string",
+          "default": "",
+          "description": "Codex のモデル。空の場合は CLI の設定を使用します。",
+          "order": 4
+        },
+        "aiCommitMessage.codex.effort": {
+          "type": "string",
+          "enum": [
+            "",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "enumDescriptions": [
+            "CLI の設定を使用",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "default": "",
+          "description": "Codex の推論 effort。モデルによって対応値は異なります。",
+          "order": 2
+        },
+        "aiCommitMessage.claude.path": {
+          "type": "string",
+          "default": "claude",
+          "description": "Claude Code CLI の実行ファイル名または絶対パス。",
+          "order": 7
+        },
+        "aiCommitMessage.claude.model": {
+          "type": "string",
+          "default": "",
+          "description": "Claude Code のモデルまたはエイリアス。空の場合は CLI の設定を使用します。",
+          "order": 5
+        },
+        "aiCommitMessage.claude.effort": {
+          "type": "string",
+          "enum": [
+            "",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "enumDescriptions": [
+            "CLI の設定を使用",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "default": "",
+          "description": "Claude Code の effort。モデルによって対応値は異なります。",
+          "order": 3
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "lint": "eslint src",
+    "check": "npm run lint && npm test",
+    "package": "npm run check && vsce package --no-dependencies",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^24.10.1",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.7.1",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.0"
+  }
+}

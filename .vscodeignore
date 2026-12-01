@@ -1,0 +1,6 @@
+src/**
+.gitignore
+eslint.config.mjs
+tsconfig.json
+
+test/**
